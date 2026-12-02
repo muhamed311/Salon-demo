@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة التحكم | لوميير</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<!-- خلفية: صورة حقيقية + طبقة بلوم + طبقة عمق خفيفة (حركة بالـ transform بس) -->
+<div class="bgscene" aria-hidden="true">
+  <div class="bgpar" id="bgpar"><div class="bgphoto"></div></div>
+  <div class="bgshade"></div>
+  <div class="bgpar front" id="bgfront"><div class="bgorb o1"></div><div class="bgorb o2"></div></div>
+</div>
+
+<!-- شاشة الدخول -->
+<div class="login" id="login">
+  <form class="login-card glass" id="loginform">
+    <div class="logo">لوميير<span>لوحة التحكم</span></div>
+    <p class="muted">دخول صاحب الصالون</p>
+    <input type="password" id="pass" placeholder="كلمة السر" autocomplete="current-password">
+    <p class="err" id="err" hidden>كلمة السر غلط، حاولي تاني</p>
+    <button class="btn" type="submit">دخول</button>
+    <p class="muted small" id="demohint">نسخة تجريبية — كلمة السر الحالية: <b>lumiere123</b></p>
+  </form>
+</div>
+
+<!-- اللوحة -->
+<div class="panel" id="panel" hidden>
+  <header class="topbar">
+    <div class="logo">لوميير<span>لوحة التحكم</span></div>
+    <div class="top-actions">
+      <a class="btn ghost" href="index.html" target="_blank">عرض الموقع</a>
+      <button class="btn ghost" id="logout">خروج</button>
+    </div>
+  </header>
+
+  <p class="note">النسخة التجريبية بتحفظ التعديلات والحجوزات على هذا الجهاز فقط. في النسخة المدفوعة مع سيرفر، التعديل يظهر لكل العملاء من أي جهاز.</p>
+
+  <nav class="tabsbar" id="tabsbar">
+    <button data-tab="bookings" class="on">الحجوزات <i id="newcount" hidden></i></button>
+    <button data-tab="stats">إحصائيات</button>
+    <button data-tab="general">معلومات عامة</button>
+    <button data-tab="services">الخدمات</button>
+    <button data-tab="prices">الأسعار</button>
+    <button data-tab="gallery">الأعمال</button>
+    <button data-tab="offers">العروض</button>
+    <button data-tab="avail">المواعيد</button>
+    <button data-tab="security">الأمان</button>
+  </nav>
+
+  <!-- الحجوزات -->
+  <section class="card glass tabpane" data-pane="bookings">
+    <h2>الحجوزات</h2>
+    <p class="muted small">الحجوزات بتوصل على واتساب الصالون أول بأول. القائمة دي بتسجل اللي اتبعت من هذا المتصفح بس.</p>
+    <div class="chips" id="bfilter">
+      <button data-f="all" class="on">الكل</button><button data-f="new">جديد</button><button data-f="confirmed">متأكد</button><button data-f="cancelled">اتلغى</button>
+    </div>
+    <ul class="bookings" id="bookings"></ul>
+  </section>
+
+  <!-- إحصائيات -->
+  <section class="card glass tabpane" data-pane="stats" hidden>
+    <h2>إحصائيات بسيطة</h2>
+    <div class="statgrid" id="statgrid"></div>
+    <h3 class="sub">الخدمات الأكتر طلبًا</h3>
+    <div id="svcbars"></div>
+    <p class="muted small">الأرقام محسوبة من الحجوزات المسجلة على هذا الجهاز (من غير الملغية في الخدمات).</p>
+  </section>
+
+  <!-- معلومات عامة -->
+  <section class="card glass tabpane" data-pane="general" hidden>
+    <h2>معلومات عامة</h2>
+    <div class="fields">
+      <label>اسم الصالون<input id="f-salonName"></label>
+      <label>رقم واتساب الحجز<input id="f-wa" dir="ltr" placeholder="2010xxxxxxxx"></label>
+      <label>العنوان<input id="f-address"></label>
+      <label>مواعيد العمل<input id="f-hours"></label>
+      <label>الجملة فوق العنوان الرئيسي<input id="f-heroEyebrow"></label>
+      <label>الوصف تحت العنوان<input id="f-heroSub"></label>
+      <label>الجملة فوق فورم الحجز<input id="f-bookLead"></label>
+    </div>
+  </section>
+
+  <!-- الخدمات -->
+  <section class="card glass tabpane" data-pane="services" hidden>
+    <h2>الخدمات</h2>
+    <p class="muted small">دوسي على المربع الأول لرفع صورة للخدمة (بتظهر بدل الأيقونة).</p>
+    <div id="svcrows"></div>
+    <button class="btn add" id="addsvc">+ إضافة خدمة</button>
+  </section>
+
+  <!-- الأسعار -->
+  <section class="card glass tabpane" data-pane="prices" hidden>
+    <h2>قائمة الأسعار</h2>
+    <div class="tabs" id="ptabs">
+      <button class="on" data-k="hair">شعر</button><button data-k="face">وجه ومكياج</button><button data-k="nails">أظافر</button>
+    </div>
+    <div id="pricerows"></div>
+    <button class="btn add" id="addprice">+ إضافة بند</button>
+  </section>
+
+  <!-- الأعمال -->
+  <section class="card glass tabpane" data-pane="gallery" hidden>
+    <h2>صور الأعمال (الجاليري)</h2>
+    <p class="muted small">ارفعي صورة لكل خانة واكتبي اسمها. الصور بتتصغر لوحدها عشان الموقع يفضل سريع.</p>
+    <div class="galgrid" id="galfields"></div>
+  </section>
+
+  <!-- العروض -->
+  <section class="card glass tabpane" data-pane="offers" hidden>
+    <h2>العروض والخصومات</h2>
+    <p class="muted small">اكتبي العرض وحددي من إمتى لإمتى. بيظهر في الموقع في أول يوم، وبيختفي لوحده بعد آخر يوم.</p>
+    <div id="offerrows"></div>
+    <button class="btn add" id="addoffer">+ إضافة عرض</button>
+  </section>
+
+  <!-- المواعيد -->
+  <section class="card glass tabpane" data-pane="avail" hidden>
+    <h2>المواعيد المتاحة</h2>
+    <h3 class="sub">أيام الأجازة الأسبوعية</h3>
+    <div class="chips daychips" id="daychips"></div>
+    <h3 class="sub">أيام مقفولة بتواريخ (أعياد، سفر، ...)</h3>
+    <div class="inline"><input type="date" id="closedate"><button class="btn add" id="addclosed">+ قفل اليوم ده</button></div>
+    <div class="chips" id="closedlist"></div>
+    <h3 class="sub">أقصى عدد حجوزات في اليوم</h3>
+    <label>اكتبي 0 لو مفيش حد أقصى<input type="number" min="0" max="200" id="f-max" dir="ltr"></label>
+    <p class="muted small">فورم الحجز في الموقع بيرفض اليوم المقفول أو اللي اكتمل. ملحوظة: العدد بيتحسب من حجوزات هذا الجهاز فقط (لأن مفيش سيرفر).</p>
+  </section>
+
+  <!-- الأمان -->
+  <section class="card glass tabpane" data-pane="security" hidden>
+    <h2>تغيير كلمة السر</h2>
+    <form class="fields" id="passform" autocomplete="off">
+      <label>كلمة السر الحالية<input type="password" id="p-old" autocomplete="current-password"></label>
+      <label>كلمة السر الجديدة (6 حروف على الأقل)<input type="password" id="p-new" autocomplete="new-password"></label>
+      <label>تأكيد كلمة السر الجديدة<input type="password" id="p-new2" autocomplete="new-password"></label>
+      <p class="err" id="p-msg" hidden></p>
+      <button class="btn" type="submit">تغيير كلمة السر</button>
+    </form>
+    <p class="muted small">تنبيه: في النسخة التجريبية كلمة السر محفوظة على هذا الجهاز بس، وده مش حماية حقيقية. الحماية الحقيقية بتيجي مع السيرفر.</p>
+  </section>
+
+  <div class="savebar">
+    <button class="btn" id="save">حفظ التعديلات</button>
+    <button class="btn danger" id="reset">استرجاع الافتراضي</button>
+    <span class="saved" id="saved" hidden>اتحفظ ✓</span>
+    <span class="dirty" id="dirty" hidden>فيه تعديلات لسه متحفظتش</span>
+  </div>
+  <div class="toast" id="toast" role="alert" hidden></div>
+</div>
+
+<script src="settings.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
